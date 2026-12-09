@@ -56,7 +56,6 @@ npx vitest tests/unit --grep "AdapterFactory"
    - `AdapterManager`: Adapter lifecycle management
    - `HealthMonitor`: System health and metrics
    - `ErrorHandler`: Error processing and standardization
-   - `Transformer`: Data transformation between layers
    - `Validator`: JSON Schema validation
 
 3. **Adapter Layer** (`src/adapters/`)
@@ -89,7 +88,6 @@ Key configuration paths:
 - `src/config/config-manager.ts`: Singleton manager with event emitters
 - `src/config/config-loader.ts`: Multi-source loading
 - `src/config/environment.ts`: Environment variable parsing
-- `src/config/config-validator.ts`: Schema validation
 
 Environment variables (see `.env.example`):
 - `ADAPTER_TYPE`: built-in | npm | local
@@ -111,9 +109,8 @@ Error processing pipeline:
 
 ### Type System
 
-Core types in `src/types/`:
+Domain models (Order, Product, Customer, etc.) are Zod schemas in `src/schemas/entities/`. Core types in `src/types/`:
 - `adapter.ts`: Adapter interface and result types
-- `fulfillment.ts`: Domain models (Order, Product, Customer, etc.)
 - `config.ts`: Configuration schemas
 - `mcp.ts`: MCP protocol types
 
@@ -227,18 +224,10 @@ Location:
 2. Extend `BaseTool<TInput, TOutput>`
 3. Define `name`, `description`, `inputSchema`
 4. Implement `execute(input: TInput): Promise<TOutput>`
-5. Registry auto-discovers and registers it
+5. Add it to the explicit list in `registerTools` (`src/tools/index.ts`)
 
 ### Adding a Service Operation
 1. Add method to appropriate service class
 2. Add delegating method to `ServiceOrchestrator`
 3. Include health monitoring (`recordSuccess`/`recordFailure`)
 4. Update adapter interface if needed
-
-### Working with Transformers
-`Transformer` class handles data mapping between:
-- MCP tool inputs → Adapter requests
-- Adapter responses → Tool outputs
-- Domain models → Standardized formats
-
-Located in `src/services/transformer.ts`.
